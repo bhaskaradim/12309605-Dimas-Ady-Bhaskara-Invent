@@ -9,7 +9,9 @@ class Lending extends Model
     protected $fillable = [
         'item_id',
         'name',
+        'role_peminjam',
         'ket',
+        'signature',
         'total',
         'user_id',
         'returned_at',

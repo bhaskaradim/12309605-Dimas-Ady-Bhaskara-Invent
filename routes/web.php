@@ -9,7 +9,7 @@ Route::get('/', function () {
 // Show 403 page when unauthenticated/unauthorized access occurs
 Route::get('/login', function () {
     return response()->view('errors.404', [], 404);
-})->name('login');
+});
 
 // Test route for access denied page
 Route::get('/access-denied', function () {
@@ -27,7 +27,7 @@ Route::get('/unauthorized', function () {
 Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::get('/admin', function () {
         return view('admin.dashboard');
-    });
+    })->name('admin.dashboard');
 
     Route::prefix('admin')->name('admin.')->group(function () {
         // categories as resource

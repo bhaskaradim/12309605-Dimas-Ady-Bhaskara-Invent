@@ -12,10 +12,23 @@ use App\Exports\LendingsExport;
 
 class LendingController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $lendings = Lending::with('item')->orderByDesc('id')->get();
-        return view('operator.lendings.index', compact('lendings'));
+        $filter = $request->query('filter', 'all');
+
+        $query = Lending::with('item', 'user')->orderByDesc('id');
+
+        match($filter) {
+            '1_week'   => $query->where('created_at', '>=', Carbon::now()->subWeek()),
+            '2_weeks'  => $query->where('created_at', '>=', Carbon::now()->subWeeks(2)),
+            '3_weeks'  => $query->where('created_at', '>=', Carbon::now()->subWeeks(3)),
+            '1_month'  => $query->whereMonth('created_at', Carbon::now()->subMonth()->month)
+                                ->whereYear('created_at', Carbon::now()->subMonth()->year),
+            default    => null,
+        };
+
+        $lendings = $query->get();
+        return view('operator.lendings.index', compact('lendings', 'filter'));
     }
 
     public function create()
@@ -59,7 +72,9 @@ class LendingController extends Controller
             $lend = Lending::create([
                 'item_id' => $item->id,
                 'name' => $request->input('name'),
+                'role_peminjam' => $request->input('role_peminjam'),
                 'ket' => $request->input('ket'),
+                'signature' => $request->input('signature'),
                 'total' => $qty,
                 'user_id' => Auth::id(),
             ]);
